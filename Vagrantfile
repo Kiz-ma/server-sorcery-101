@@ -26,15 +26,17 @@ Vagrant.configure("2") do |config|
 
     # Define the Web Servers
     config.vm.define "web01" do |web|
+        web.vm.hostname = "web01"
         web.vm.box = "bento/ubuntu-24.04"
-        web.vm.network "private_network", ip: "192.168.56.11"
         web.vm.provision "shell", path: "./setup_web.sh"
+        web.vm.network "private_network", ip: "192.168.56.11"
     end
 
     config.vm.define "web02" do |web|
+        web.vm.hostname = "web02"
         web.vm.box = "bento/ubuntu-24.04"
-        web.vm.network "private_network", ip: "192.168.56.12"
         web.vm.provision "shell", path: "./setup_web.sh"
+        web.vm.network "private_network", ip: "192.168.56.12"
     end
 
     config.vm.define "app01" do |app|

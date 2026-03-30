@@ -38,3 +38,8 @@ Running the VMs, curling the web servers from the load balancer works and return
 
 For the load balancer I'm going to use HAProxy, since it's a lightweight load balancer that's been around for a while and is well documented.
 Since I most likely want to tweak the configurations of HAProxy, I'll make a .cfg file outside of the vagrantfile to keep it tidy.
+
+After tweaking HAProxy for a bit, I now can access the web servers and the app server through the load balancer as well as the HAProxy stats page 
+lb01 -> web01/web02 http://192.168.56.10
+lb01 -> web01/web02 -> app01 http://192.168.56.10/api/app_data.txt
+lb01 -> HAProxy health http://192.168.56.10:8080/stats
