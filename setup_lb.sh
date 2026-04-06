@@ -12,3 +12,29 @@ sudo apt-get autoremove -y
 
 # Restart HAProxy
 sudo systemctl restart haproxy
+
+# ssh setup
+sudo -u devops bash <<EOF
+if [ ! -f /home/devops/.ssh/id_ed25519 ]; then
+    ssh-keygen -t ed25519 -N "" -f /home/devops/.ssh/id_ed25519
+fi
+
+cp /home/devops/.ssh/id_ed25519.pub /vagrant/lb_key.pub
+EOF
+
+cat <<EOF | sudo tee -a /etc/hosts
+192.168.56.11 web01
+192.168.56.12 web02
+192.168.56.13 app01
+EOF
+
+# lb ufw setup
+
+# allow from web servers
+ufw allow 80/tcp
+
+# allow HAProxy stats page
+ufw allow 8080/tcp
+
+# enable ufw
+ufw --force enable

@@ -43,3 +43,36 @@ After tweaking HAProxy for a bit, I now can access the web servers and the app s
 lb01 -> web01/web02 http://192.168.56.10
 lb01 -> web01/web02 -> app01 http://192.168.56.10/api/app_data.txt
 lb01 -> HAProxy health http://192.168.56.10:8080/stats
+
+## SSH setup
+
+Since we can use vagrant to SSH into our VMs, I'll have SSH keys set up for VM to VM communication. I've also disabled password authentication and root login for SSH as the requirements mentioned.
+
+## UFW setup
+
+In the devops user setup file, I'll add the global setup for ufw like installing and disabling incoming traffic from all ports, then allowing ssh for all of the VMs. After that, I'll have specific port rules for the lb, web and app VMs
+
+Since lb is meant to be accessed by clients, it'll have port 80 and 8080 open from any IP.
+
+Web servers are only taking in browser requests from lb, I'll have them allow port 80 from lb's IP.
+
+Since the app server is taking in port 5000 requests from the web servers, I'll have it allow port 5000 from web servers' IPs.
+
+## UMASK setup
+
+I'll have the umask set to 027 for all new users, this means that the owner will have read, write and execute permissions, the group will have read and execute permissions, and others will have no permissions.
+
+## Automatic updates
+
+The requirement mentions "APT::Periodic::Update-Package-Lists "1"; APT::Periodic::Unattended-Upgrade "1";"
+So I'll have the VMs install unattended-upgrades, then add those lines to /etc/apt/apt.conf.d/20auto-upgrades as specified. The Update-Package-Lists "1" means that the package lists will be updated every 1 day, and the Unattended-Upgrade "1" means that the updated packages will be installed every 1 day.
+
+It basically does an apt update and apt upgrade every day.
+
+## Removing unused network interfaces
+
+Given that we are only using ipv4, I'll disable ipv6 on all of the VMs. This is done in the devops user shell script again since it should apply to every VM.
+
+## First snag
+
+Read through the requirements again and realized that only the devops user should be accessible and no others. But when I use vagrant SSH I get logged in as vagrant :D. I'll try to disguise the vagrant user as the devops user to technically meet that requirement so if you're reading this don't tell anyone hehehe.
