@@ -1,39 +1,72 @@
 #!/bin/bash
+echo "Waiting for apt lock to be released..."
+until flock -n /var/lib/apt/lists/lock true 2>/dev/null; do
+    sleep 1
+done
+echo "Apt is ready. Proceeding with provisions."
 # Create devops user
-useradd -m -s /bin/bash devops
-# Add devops user to sudoers
-echo "devops ALL=(ALL) ALL" > /etc/sudoers.d/devops
-chmod 0440 /etc/sudoers.d/devops
-# Create .ssh directory for devops user
-mkdir -p /home/devops/.ssh
-chmod 700 /home/devops/.ssh
-chown -R devops:devops /home/devops/.ssh
+if ! id -u devops >/dev/null 2>&1; then
+    useradd -m -s /bin/bash devops
+    # Add devops user to sudoers
+    echo "devops ALL=(ALL) ALL" > /etc/sudoers.d/devops
+    chmod 0440 /etc/sudoers.d/devops
+    # Create .ssh directory for devops user
+    mkdir -p /home/devops/.ssh
+    chmod 700 /home/devops/.ssh
+    chown -R devops:devops /home/devops/.ssh
 
-echo -e "devops:devops\nvagrant:vagrant" | chpasswd
+    echo -e "devops:devops\nvagrant:vagrant" | chpasswd
 
-echo "Infrastructure complete: User 'devops' is ready for action."
+    echo "Infrastructure complete: User 'devops' is ready for action."
+fi
+
+# Make devops not need a password for sudo for the provisioning
+echo "devops ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/devops
 
 # SSH policies
 
-# change /etc/ssh/sshd_config to disable password authentication
-sed -i 's/^#*PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
+rm -rf /etc/ssh/sshd_config.d/
+
+mv /etc/ssh/sshd_config /etc/ssh/sshd_config.bak
+
+cat <<EOF > /etc/ssh/sshd_config
+Protocol 2
+HostKey /etc/ssh/ssh_host_rsa_key
+HostKey /etc/ssh/ssh_host_ecdsa_key
+HostKey /etc/ssh/ssh_host_ed25519_key
+
+# ONLY allow the devops user
+AllowUsers devops
+
+# STRICTLY Key-Only Authentication
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+
+# Security Policies
+PermitRootLogin no
+X11Forwarding no
+MaxAuthTries 3
+UsePAM yes
+
+# Logging
+SyslogFacility AUTHPRIV
+LogLevel INFO
+
+# Subsystem
+Subsystem sftp /usr/lib/openssh/sftp-server
+UseDNS no
+EOF
+
+systemctl restart ssh
 
 # change /etc/ssh/sshd_config to disable root login
 sed -i 's/^#*PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
 
-# if /etc/ssh/sshd_config does not contain "AllowUsers", add it with the devops user
-if ! grep -q "^AllowUsers" /etc/ssh/sshd_config; then
-    echo "AllowUsers devops" >> /etc/ssh/sshd_config
-else
-    sed -i 's/^AllowUsers.*/AllowUsers devops/' /etc/ssh/sshd_config
-fi
-
 # Copy the ssh keys from the vagrant user to the devops user to redirect vagrant login to devops
 cp /home/vagrant/.ssh/authorized_keys /home/devops/.ssh/authorized_keys
 chown -R devops:devops /home/devops/.ssh
-
-# restart ssh to apply changes
-systemctl restart ssh
 
 # Global firewall setup
 
@@ -84,3 +117,37 @@ net.ipv6.conf.all.disable_ipv6 = 1
 net.ipv6.conf.default.disable_ipv6 = 1
 net.ipv6.conf.lo.disable_ipv6 = 1
 EOF
+
+# Fail2Ban setup
+
+# Install fail2ban
+apt-get install -y fail2ban
+
+# Create config gile
+cat <<EOF > /etc/fail2ban/jail.local
+[DEFAULT]
+bantime = 10m
+findtime = 10m
+maxretry = 5
+
+[sshd]
+enabled = true
+port = ssh
+filter = sshd
+logpath = /var/log/auth.log
+EOF
+
+# Restart fail2ban
+systemctl restart fail2ban
+
+# MUST BE LAST - Add devops user to sudoers and require password for sudo
+echo "devops ALL=(ALL) ALL" > /etc/sudoers.d/devops
+chmod 0440 /etc/sudoers.d/devops
+
+if ! grep -q "exec sudo su - devops" /home/vagrant/.bashrc; then
+    cat <<EOF >> /home/vagrant/.bashrc
+if [[ \$- == *i* ]]; then
+    exec sudo su - devops
+fi
+EOF
+fi

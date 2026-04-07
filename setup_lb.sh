@@ -1,4 +1,9 @@
 #!/bin/bash
+echo "Waiting for apt lock to be released..."
+until flock -n /var/lib/apt/lists/lock true 2>/dev/null; do
+    sleep 1
+done
+echo "Apt is ready. Proceeding with provisions."
 #Install HAProxy
 apt-get update -y && apt-get install -y haproxy
 # Move the file from /tmp to the real config location

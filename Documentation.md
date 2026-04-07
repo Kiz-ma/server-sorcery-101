@@ -76,3 +76,9 @@ Given that we are only using ipv4, I'll disable ipv6 on all of the VMs. This is 
 ## First snag
 
 Read through the requirements again and realized that only the devops user should be accessible and no others. But when I use vagrant SSH I get logged in as vagrant :D. I'll try to disguise the vagrant user as the devops user to technically meet that requirement so if you're reading this don't tell anyone hehehe.
+
+Alright, by copying the vagrant user's SSH keys to the devops user, when someone uses vagrant ssh, they'll be redirected to the devops user. Also the vagrant user is not in the AllowedUsers list, so they can't directly SSH as vagrant into the VMs either.
+
+## Fail2Ban setup
+
+I'll have fail2ban installed on all of the VMs, and configured to ban IPs that fail more than 5 attempts in a 10 minute window. Ban length will be 10 minutes just to not lock myself out for too long.
