@@ -82,3 +82,18 @@ Alright, by copying the vagrant user's SSH keys to the devops user, when someone
 ## Fail2Ban setup
 
 I'll have fail2ban installed on all of the VMs, and configured to ban IPs that fail more than 5 attempts in a 10 minute window. Ban length will be 10 minutes just to not lock myself out for too long.
+
+## VPN setup
+
+I'll be using OpenVPN as the VPN solution since it's the first one recommended in the task and I've heard of it before. That's the only reason
+
+It'll let me allow only connections that are also in the VPN through, so it's like an extra layer of security on top of what we have as well as encrypting all the traffic that goes through just in case.
+
+I'll use easy-rsa to generate the keys for the VPN.
+
+Basically we'll add a new network interface for the lb in the Vagrantfile since we need port 1194 for openvpn to use. Then change the setup_lb file to install openvpn and easy-rsa, enable ip forwarding to redirect traffic from the VPN to the web servers
+Then we'll set up folders for keys, build a CA, that lets us mark keys as trusted, generate a key for the server, then the client key. Because we use the Diffie-Hellman key exchange, traffic data will be encrypted differently with each connection, meaning old saved data won't be readable even if the rsa keys are compromised.
+
+Then we'll build the server.conf file, start the openvpn service, add the routing rule (NAT), create the base template, glue everything together into one ovpn file, and ensure permissions are secure.
+
+I'll have the client ovpn file saved in the vagrant folder so that I can easily access it, it lets us quickly connect to the vpn without having to manually insert the keys and configuration.
