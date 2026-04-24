@@ -1,12 +1,19 @@
-# if /etc/ssh/sshd_config does not contain "AllowUsers", add it with the devops user
-if ! grep -q "^AllowUsers" /etc/ssh/sshd_config; then
-    echo "AllowUsers devops" >> /etc/ssh/sshd_config
-else
-    sed -i 's/^AllowUsers.*/AllowUsers devops/' /etc/ssh/sshd_config
-fi
+#!/bin/bash
+export DEBIAN_FRONTEND=noninteractive
 
-# restart ssh to apply changes
-systemctl reload ssh
+# UFW Firewall
+echo "Configuring UFW Firewall..."
+ufw default deny incoming
+ufw default allow outgoing
+ufw allow 22/tcp
+ufw allow 1194/udp
+ufw allow from 192.168.56.10 to any port 19999
+ufw allow from 192.168.56.11 to any port 19999
+ufw allow from 192.168.56.12 to any port 19999
+ufw allow from 192.168.56.13 to any port 19999
+ufw allow from 10.8.0.0/24
+ufw allow from 10.0.2.2
+ufw --force enable
 
-# Clean up the provisioner file so the next user can write here
+# Clean up
 rm -f /tmp/vagrant-shell

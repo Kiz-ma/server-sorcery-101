@@ -1,0 +1,26 @@
+Protocol 2
+HostKey /etc/ssh/ssh_host_rsa_key
+HostKey /etc/ssh/ssh_host_ecdsa_key
+HostKey /etc/ssh/ssh_host_ed25519_key
+
+# ONLY allow authorized users (vagrant is allowed only for provisioning)
+AllowUsers devops vagrant
+
+# Authentication
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+
+# Security Policies
+PermitRootLogin no
+X11Forwarding no
+MaxAuthTries 3
+UsePAM yes
+
+# Logging
+SyslogFacility AUTHPRIV
+LogLevel INFO
+
+# Subsystem
+Subsystem sftp /usr/lib/openssh/sftp-server
+UseDNS no
