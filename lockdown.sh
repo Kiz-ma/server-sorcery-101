@@ -6,7 +6,6 @@ echo "Configuring UFW Firewall..."
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow 22/tcp
-ufw allow 1194/udp
 ufw allow from 192.168.56.10 to any port 19999
 ufw allow from 192.168.56.11 to any port 19999
 ufw allow from 192.168.56.12 to any port 19999

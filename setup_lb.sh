@@ -32,7 +32,7 @@ chown devops:devops /home/devops/.ssh/config
 # allow from web servers through the VPN
 ufw allow from 10.8.0.0/24 to any port 80 proto tcp
 # allow HAProxy stats page
-ufw allow 8080/tcp
+ufw allow from 10.8.0.0/24 to any port 8080 proto tcp
 # allow VPN port
 ufw allow 1194/udp
 # allow Netdata stats
