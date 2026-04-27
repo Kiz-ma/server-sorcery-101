@@ -8,8 +8,12 @@ AllowUsers devops vagrant
 
 # Authentication
 PasswordAuthentication no
-KbdInteractiveAuthentication no
+KbdInteractiveAuthentication yes
 PubkeyAuthentication yes
+
+# Only require MFA for the devops user
+Match User devops
+    AuthenticationMethods publickey,keyboard-interactive
 
 # Security Policies
 PermitRootLogin no

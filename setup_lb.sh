@@ -4,7 +4,7 @@ export DEBIAN_FRONTEND=noninteractive
 
 # Install HAProxy and monitoring tools
 apt-get update -y
-apt-get install -y haproxy netdata uuid-runtime openvpn easy-rsa
+apt-get install -y haproxy netdata uuid-runtime openvpn easy-rsa libpam-google-authenticator
 apt-get purge -y nginx nginx-common nginx-full
 apt-get autoremove -y
 
@@ -12,6 +12,12 @@ apt-get autoremove -y
 echo "Deploying HAProxy configuration..."
 cp /vagrant/configs/haproxy.cfg /etc/haproxy/haproxy.cfg
 systemctl restart haproxy
+
+# SSH & MFA Setup
+echo "Configuring SSH and Google Authenticator MFA..."
+cp /vagrant/configs/sshd_config /etc/ssh/sshd_config
+cp /vagrant/configs/sshd_PAM /etc/pam.d/sshd
+systemctl restart ssh
 
 # SSH setup
 sudo -u devops bash <<EOF
@@ -28,6 +34,25 @@ Host 192.168.56.*
 EOF
 chown devops:devops /home/devops/.ssh/config
 
+if [ ! -f /home/devops/.google_authenticator ]; then
+    echo "Generating Google Authenticator secret for devops user..."
+    if [ -f /usr/bin/google-authenticator ]; then
+        echo "n" | sudo -u devops /usr/bin/google-authenticator -t -f -d -w 17 -q
+        
+        if [ -f /home/devops/.google_authenticator ]; then
+            echo "----------------------------------------------------------------"
+            echo "GOOGLE AUTHENTICATOR SETUP FOR DEVOPS USER:"
+            echo "Secret key: $(head -n 1 /home/devops/.google_authenticator)"
+            echo "Emergency codes are stored in /home/devops/.google_authenticator"
+            echo "----------------------------------------------------------------"
+        else
+            echo "ERROR: Failed to create .google_authenticator file"
+        fi
+    else
+        echo "ERROR: google-authenticator binary not found!"
+    fi
+fi
+
 # Firewall setup
 # allow from web servers through the VPN
 ufw allow from 10.8.0.0/24 to any port 80 proto tcp
@@ -37,10 +62,6 @@ ufw allow from 10.8.0.0/24 to any port 8080 proto tcp
 ufw allow 1194/udp
 # allow Netdata stats
 ufw allow from 10.8.0.0/24 to any port 19999 proto tcp
-# allow VPN tunnel
-ufw allow in on tun+
-ufw allow out on tun+
-ufw allow forward on tun+
 
 # Enable IP forwarding for VPN
 INT_IFACE=$(ip -o addr show to 192.168.56.0/24 | awk '{print $2}')

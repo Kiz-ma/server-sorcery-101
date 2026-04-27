@@ -19,7 +19,6 @@ This documentation file will specify the requirements and how they are being met
 - Creates a new SSH key for the 'devops' user
 - Adds the new SSH key to the 'authorized_keys' file for the 'devops' user
 - Adds the new SSH key to the 'authorized_keys' file for the 'devops' user on all other VMs
-- Adds the new SSH key to the 'authorized_keys' file for the 'devops' user on all other VMs
 
 # setup_lb.sh
 
@@ -28,12 +27,6 @@ This documentation file will specify the requirements and how they are being met
 - Cleans up any leftover dependencies
 - Configures HAProxy
 - Sets up SSH keys for the devops user
-- Adds the Routing Rule (NAT)
-- Creates the base template
-- Glues everything together into one file!
-- Ensures permissions are secure
-- Starts the OpenVPN service
-- Enables the OpenVPN service
 - Adds the Routing Rule (NAT)
 - Creates the base template
 - Glues everything together into one file!
@@ -66,13 +59,13 @@ This documentation file will specify the requirements and how they are being met
 * **Requirement:** Root login is disabled for added security.
     * **Implementation:** `PermitRootLogin no` set in SSH configuration. Verified by attempting `ssh root@<IP>`.
 * **Requirement:** Only user `devops` can login into all VMs.
-    * **Implementation:** Access restricted via `AllowUsers devops` or by only providing the `devops` user with `authorized_keys`
+    * **Implementation:** Access restricted by only providing the `devops` user with `authorized_keys` and redirecting `vagrant` SSH access to `devops`.
 * **Requirement:** VMs are up-to-date with latest security patches.
     * **Implementation:** Provisioning scripts include `apt update && apt upgrade -y`. Verified with `apt list --upgradable`.
 * **Requirement:** Unused network interfaces are disabled.
     * **Implementation:** Verified using `ip link show`. Only loopback(lo), Vagrant NAT (eth0), Private Network for the other VMs (eth1), and OpenVPN Tunnel (tun0) interfaces are active.
 * **Requirement:** UFW (Uncomplicated Firewall) is activated and configured.
-    * **Implementation:** Global "deny" policy with specific "allow" rules for SSH (22), Netdata (19999), HTTP (80), OpenVPN (1194, tun+), HAProxy (8080). Verified via `sudo ufw status verbose`.
+    * **Implementation:** Global "deny" policy with specific "allow" rules for SSH (22), Netdata (19999), HTTP (80), OpenVPN (1194), HAProxy (8080). Verified via `sudo ufw status verbose`.
 * **Requirement:** Secure umask (022/027/077) is set for all users.
     * **Implementation:** Umask configured in `/etc/login.defs` and `/etc/profile`. Verified by checking permissions on newly created files.
 * **Requirement:** Automatic security updates are enabled and configured.

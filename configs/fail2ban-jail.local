@@ -1,7 +1,7 @@
 [DEFAULT]
 bantime = 10m
 findtime = 10m
-maxretry = 5
+maxretry = 3
 
 [sshd]
 enabled = true
