@@ -84,7 +84,8 @@ This documentation file will specify the requirements and how they are being met
 * **Requirement:** Unused network interfaces are disabled.
     * **Implementation:** Verified using `ip link show`. Only loopback(lo), Vagrant NAT (eth0), Private Network for the other VMs (eth1), and OpenVPN Tunnel (tun0) interfaces are active.
 * **Requirement:** UFW (Uncomplicated Firewall) is activated and configured.
-    * **Implementation:** Global "deny" policy with specific "allow" rules for SSH (22), Netdata (19999), HTTP (80), OpenVPN (1194), HAProxy (8080). Verified via `sudo ufw status verbose`.
+    * **Implementation:** Global "deny" policy with specific "allow" rules for SSH (22), Netdata (19999), HTTP (80), OpenVPN (1194), HAProxy (8080). 
+    * **Security Note:** Port 19999 (Netdata) is explicitly restricted to the internal cluster network and the VPN subnet (`10.8.0.0/24`), ensuring monitoring data is not exposed to the public internet. Verified via `sudo ufw status verbose`.
 * **Requirement:** Secure umask (022/027/077) is set for all users.
     * **Implementation:** Umask configured in `/etc/login.defs` and `/etc/profile`. Verified by checking permissions on newly created files.
 * **Requirement:** Automatic security updates are enabled and configured.
@@ -100,7 +101,11 @@ This documentation file will specify the requirements and how they are being met
     * **Configuration:** Modified `/etc/pam.d/sshd` with `auth [success=done default=ignore] pam_google_authenticator.so` to bypass password prompts once 2FA is satisfied.
 * **Requirement:** Student has set up basic Monitoring.
     * **Implementation:** **Netdata Parent/Child Streaming.**
-    * **Details:** `web01`, `web02` and `app01` act as children, streaming real-time metrics to `lb01`.
+    * **Configuration:** 
+        - `lb01` is configured as a **Parent** node (Stream Receiver).
+        - `web01`, `web02`, and `app01` are **Child** nodes (Streamers).
+        - Communication is secured via a unique **API Key** (`netdata_api_key.txt`) generated during provisioning.
+    * **Access Policy:** The monitoring dashboard is **not** accessible via the public Load Balancer IP. Access is strictly limited to the VPN tunnel at `http://10.8.0.1:19999`.
 * **Requirement:** Student has implemented IPS (Intrusion Prevention Software).
     * **Implementation:** **Fail2Ban.**
     * **Details:** Configured to monitor SSH auth logs. Automatically bans IPs in UFW after 3 failed attempts. Verified via `sudo fail2ban-client status sshd`.

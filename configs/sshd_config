@@ -5,7 +5,7 @@ HostKey /etc/ssh/ssh_host_rsa_key
 HostKey /etc/ssh/ssh_host_ecdsa_key
 HostKey /etc/ssh/ssh_host_ed25519_key
 
-AllowUsers devops vagrant
+AllowUsers devops
 DenyUsers root
 
 # Authentication
@@ -29,8 +29,7 @@ UseDNS no
 
 # Block root login attempts
 Match User root
+    AuthenticationMethods publickey
     PubkeyAuthentication no
     PasswordAuthentication no
     KbdInteractiveAuthentication no
-    MaxAuthTries 3
-

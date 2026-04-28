@@ -104,4 +104,5 @@ Since the task description mentions that Netdata doesn't require configuration a
 
 Now lb01 is acting as a parent node, while web01/02 and app01 are all streaming their data over to the lb01 node.
 
-This can be accessed from 192.168.56.10:19999
+For security reasons, the Netdata dashboard is only accessible when connected to the VPN.
+The dashboard can be accessed at: http://10.8.0.1:19999

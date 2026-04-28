@@ -35,13 +35,13 @@ ufw default allow outgoing
 ufw allow 22/tcp
 ufw allow 80/tcp
 ufw allow 1194/udp
-ufw allow from 192.168.56.0/24 to any port 19999
-ufw allow from 192.168.56.1
 ufw allow from 192.168.56.10 to any port 19999
 ufw allow from 192.168.56.11 to any port 19999
 ufw allow from 192.168.56.12 to any port 19999
 ufw allow from 192.168.56.13 to any port 19999
-ufw allow from 10.8.0.0/24
+ufw allow from 10.8.0.0/24 to any port 22
+ufw allow from 10.8.0.0/24 to any port 80
+ufw allow from 10.8.0.0/24 to any port 19999
 ufw allow from 10.0.2.2
 
 ufw --force enable
