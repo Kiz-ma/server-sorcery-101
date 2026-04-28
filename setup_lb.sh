@@ -21,6 +21,7 @@ cat <<EOF >> /etc/ssh/sshd_config
 
 Match User devops
     AuthenticationMethods publickey,keyboard-interactive
+    KbdInteractiveAuthentication yes
 EOF
 
 if ! sshd -t; then

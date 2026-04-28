@@ -9,7 +9,7 @@ AllowUsers devops
 
 # Authentication
 PasswordAuthentication no
-KbdInteractiveAuthentication yes
+KbdInteractiveAuthentication no
 PubkeyAuthentication yes
 
 # Security Policies
