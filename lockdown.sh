@@ -1,6 +1,11 @@
 #!/bin/bash
 export DEBIAN_FRONTEND=noninteractive
 
+# Apply SSH Hardening
+rm -rf /etc/ssh/sshd_config.d/*
+cp /vagrant/configs/sshd_config /etc/ssh/sshd_config
+systemctl restart ssh
+
 # UFW Firewall
 echo "Configuring UFW Firewall..."
 ufw default deny incoming

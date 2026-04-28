@@ -13,25 +13,6 @@ echo "Deploying HAProxy configuration..."
 cp /vagrant/configs/haproxy.cfg /etc/haproxy/haproxy.cfg
 systemctl restart haproxy
 
-# SSH & MFA Setup
-echo "Configuring SSH and Google Authenticator MFA..."
-cp /vagrant/configs/sshd_config /etc/ssh/sshd_config
-# Add MFA requirement only for this node
-cat <<EOF >> /etc/ssh/sshd_config
-
-Match User devops
-    AuthenticationMethods publickey,keyboard-interactive
-    KbdInteractiveAuthentication yes
-EOF
-
-if ! sshd -t; then
-    echo "ERROR: Invalid sshd_config generated on lb01!"
-    exit 1
-fi
-
-cp /vagrant/configs/sshd_PAM /etc/pam.d/sshd
-systemctl restart ssh
-
 # SSH setup
 sudo -u devops bash <<EOF
 if [ ! -f /home/devops/.ssh/id_ed25519 ]; then
@@ -66,31 +47,6 @@ if [ ! -f /home/devops/.google_authenticator ]; then
         echo "ERROR: google-authenticator binary not found!"
     fi
 fi
-
-# Firewall setup
-# allow from web servers through the VPN
-ufw allow from 10.8.0.0/24 to any port 80 proto tcp
-# allow HAProxy stats page
-ufw allow from 10.8.0.0/24 to any port 8080 proto tcp
-# allow VPN port
-ufw allow 1194/udp
-# allow Netdata stats
-ufw allow from 10.8.0.0/24 to any port 19999 proto tcp
-
-# Enable IP forwarding for VPN
-INT_IFACE=$(ip -o addr show to 192.168.56.0/24 | awk '{print $2}')
-sed -i '/\*nat/,/COMMIT/d' /etc/ufw/before.rules
-cat <<EOF >> /etc/ufw/before.rules
-
-# NAT rules for OpenVPN
-*nat
-:POSTROUTING ACCEPT [0:0]
--A POSTROUTING -s 10.8.0.0/24 -o $INT_IFACE -j MASQUERADE
-COMMIT
-EOF
-
-ufw --force enable
-ufw reload
 
 # VPN Key Generation
 if [ ! -f /etc/openvpn/server.key ]; then

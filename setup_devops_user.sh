@@ -45,11 +45,6 @@ echo "devops ALL=(ALL) ALL" > /etc/sudoers.d/devops
 
 chmod 0440 /etc/sudoers.d/vagrant /etc/sudoers.d/devops
 
-# Apply SSH Hardening (and clear overrides)
-rm -rf /etc/ssh/sshd_config.d/*
-cp /vagrant/configs/sshd_config /etc/ssh/sshd_config
-systemctl restart ssh
-
 # Copy the ssh keys from the vagrant user to the devops user to redirect vagrant login to devops
 mkdir -p /home/devops/.ssh
 chmod 700 /home/devops/.ssh

@@ -28,7 +28,7 @@ Vagrant.configure("2") do |config|
         end
 
         lb.vm.provision "shell", path: "setup_lb.sh"
-        lb.vm.provision "shell", path: "lockdown.sh"
+        lb.vm.provision "shell", path: "lockdown_lb.sh"
     end
 
     # Define the Web Servers
