@@ -12,28 +12,47 @@ This documentation file will specify the requirements and how they are being met
 - Runs setup_app.sh on the App Server
 
 # setup_devops_user.sh
-
-- Creates a new user called 'devops'
-- Sets the password for the 'devops' user to 'devops'
-- Adds the 'devops' user to the 'sudo' group
-- Creates a new SSH key for the 'devops' user
-- Adds the new SSH key to the 'authorized_keys' file for the 'devops' user
-- Adds the new SSH key to the 'authorized_keys' file for the 'devops' user on all other VMs
+- Installs essential system management and security tools (`ufw`, `unattended-upgrades`, `fail2ban`).
+- Sets up local DNS resolution via `/etc/hosts`.
+- Creates the `devops` user, assigns a default password, and adds it to the `sudo` group.
+- Enforces a secure `sudoers` policy (requiring a password for `devops`).
+- Hardens SSH access by deploying a custom `sshd_config` and redirecting `vagrant` logins to `devops`.
+- Configures a baseline UFW firewall policy (deny all incoming except SSH).
+- Enforces a strict UMASK (`027`) globally via `/etc/login.defs` and `/etc/profile`.
+- Enables automatic daily security updates via `unattended-upgrades`.
+- Disables unused IPv6 networking.
+- Configures and starts Fail2Ban to protect against SSH brute-force attacks.
 
 # setup_lb.sh
+- Installs HAProxy, OpenVPN, Netdata, and Google Authenticator (`libpam-google-authenticator`).
+- Configures HAProxy to load balance traffic to the web servers.
+- Generates an SSH keypair for `lb01`'s `devops` user and shares the public key to the Vagrant directory (`lb_key.pub`).
+- Configures Two-Factor Authentication (2FA) for the `devops` user using Google Authenticator.
+- Sets up OpenVPN: generates PKI infrastructure, server/client certificates, and outputs the `client1.ovpn` profile.
+- Configures IP forwarding and NAT rules in UFW to route VPN traffic.
+- Opens specific UFW ports for external and VPN traffic (HTTP, HAProxy Stats, Netdata, OpenVPN).
+- Configures Netdata to act as the Parent node, accepting metrics streams from the other VMs.
 
-- Installs HAProxy for load balancing
-- Purges nginx since it's built in Ubuntu 24.04
-- Cleans up any leftover dependencies
-- Configures HAProxy
-- Sets up SSH keys for the devops user
-- Adds the Routing Rule (NAT)
-- Creates the base template
-- Glues everything together into one file!
-- Ensures permissions are secure
-- Starts the OpenVPN service
-- Enables the OpenVPN service
+# setup_web.sh
+- Installs Nginx and Netdata.
+- Configures a basic Nginx site to serve a welcome page.
+- Waits for and authorizes `lb01`'s SSH public key for passwordless jump-box access.
+- Configures UFW to only allow HTTP traffic from the Load Balancer (`lb01`).
+- Configures Netdata to run as a Child node, streaming metrics to `lb01`.
 
+# setup_app.sh
+- Installs Python3 and Netdata.
+- Sets up a systemd service (`myapp.service`) running a Python HTTP server on port 5000.
+- Waits for and authorizes `lb01`'s SSH public key.
+- Configures UFW to only allow API traffic from the Web Servers (`web01`, `web02`).
+- Configures Netdata to run as a Child node, streaming metrics to `lb01`.
+
+# lockdown.sh
+- Finalizes the UFW configuration across all VMs.
+- Enforces the default deny incoming / allow outgoing policy.
+- Allows internal Netdata streaming (port 19999) between the private IP range.
+- Allows management access from the Vagrant NAT interface (`10.0.2.2`).
+- Allows trusted traffic from the VPN subnet (`10.8.0.0/24`).
 # Requirements & Implementation
 
 * **Requirement:** Student has created 4 VMs with descriptive names.
