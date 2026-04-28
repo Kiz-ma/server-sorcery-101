@@ -2,7 +2,7 @@
 
 # Standard Un*x authentication.
 auth [success=done default=ignore] pam_google_authenticator.so
-@include common-auth
+# @include common-auth
 
 # Disallow non-root logins when /etc/nologin exists.
 account    required     pam_nologin.so

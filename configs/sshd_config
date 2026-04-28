@@ -5,8 +5,8 @@ HostKey /etc/ssh/ssh_host_rsa_key
 HostKey /etc/ssh/ssh_host_ecdsa_key
 HostKey /etc/ssh/ssh_host_ed25519_key
 
-# ONLY allow authorized users (vagrant is allowed only for provisioning)
-AllowUsers devops vagrant
+# ONLY allow authorized users
+AllowUsers devops
 
 # Authentication
 PasswordAuthentication no
@@ -27,7 +27,12 @@ LogLevel INFO
 Subsystem sftp /usr/lib/openssh/sftp-server
 UseDNS no
 
-# Only require MFA for the devops user
-# Note: Match blocks must ALWAYS be at the end of the file!
+# Block root login attempts
+Match User root
+    PubkeyAuthentication no
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+    MaxAuthTries 3
+
 Match User devops
     AuthenticationMethods publickey,keyboard-interactive
