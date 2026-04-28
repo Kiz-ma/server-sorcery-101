@@ -17,8 +17,6 @@ ufw --force enable
 # Clean up
 rm -f /tmp/vagrant-shell
 
-## DISABLE VAGRANT
-
+## KILL VAGRANT USER
+usermod -L vagrant
 usermod -s /usr/sbin/nologin vagrant
-passwd -l vagrant
-rm -rf /home/vagrant/.ssh

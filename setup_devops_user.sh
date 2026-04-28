@@ -2,10 +2,13 @@
 
 export DEBIAN_FRONTEND=noninteractive
 
-# Install repo management tools and enable the universe repository
+# Install chrony for better time sync in VMs
 apt-get update -y
-apt-get install -y software-properties-common at ufw unattended-upgrades fail2ban
+apt-get install -y software-properties-common at ufw unattended-upgrades fail2ban chrony
 add-apt-repository -y universe
+
+# Force a sync immediately
+chronyc -a makestep
 
 cat <<EOF | sudo tee -a /etc/hosts
 192.168.56.11 web01
@@ -41,11 +44,6 @@ echo "vagrant ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/vagrant
 echo "devops ALL=(ALL) ALL" > /etc/sudoers.d/devops
 
 chmod 0440 /etc/sudoers.d/vagrant /etc/sudoers.d/devops
-
-# SSH policies
-mv /etc/ssh/sshd_config /etc/ssh/sshd_config.bak
-cp /vagrant/configs/sshd_config /etc/ssh/sshd_config
-systemctl restart ssh
 
 # Copy the ssh keys from the vagrant user to the devops user to redirect vagrant login to devops
 mkdir -p /home/devops/.ssh

@@ -16,6 +16,18 @@ systemctl restart haproxy
 # SSH & MFA Setup
 echo "Configuring SSH and Google Authenticator MFA..."
 cp /vagrant/configs/sshd_config /etc/ssh/sshd_config
+# Add MFA requirement only for this node
+cat <<EOF >> /etc/ssh/sshd_config
+
+Match User devops
+    AuthenticationMethods publickey,keyboard-interactive
+EOF
+
+if ! sshd -t; then
+    echo "ERROR: Invalid sshd_config generated on lb01!"
+    exit 1
+fi
+
 cp /vagrant/configs/sshd_PAM /etc/pam.d/sshd
 systemctl restart ssh
 
@@ -37,13 +49,14 @@ chown devops:devops /home/devops/.ssh/config
 if [ ! -f /home/devops/.google_authenticator ]; then
     echo "Generating Google Authenticator secret for devops user..."
     if [ -f /usr/bin/google-authenticator ]; then
-        echo "n" | sudo -u devops /usr/bin/google-authenticator -t -f -d -w 17 -q
+        echo "y" | sudo -u devops /usr/bin/google-authenticator -t -f -d -w 17 -q
         
         if [ -f /home/devops/.google_authenticator ]; then
             echo "----------------------------------------------------------------"
             echo "GOOGLE AUTHENTICATOR SETUP FOR DEVOPS USER:"
             echo "Secret key: $(head -n 1 /home/devops/.google_authenticator)"
-            echo "Emergency codes are stored in /home/devops/.google_authenticator"
+            echo "Emergency scratch codes are:"
+            sed -n '2,6p' /home/devops/.google_authenticator
             echo "----------------------------------------------------------------"
         else
             echo "ERROR: Failed to create .google_authenticator file"
