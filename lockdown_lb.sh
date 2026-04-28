@@ -17,6 +17,10 @@ systemctl restart ssh
 
 # UFW Firewall & NAT
 echo "Configuring UFW Firewall for Load Balancer..."
+# Essential for VPN and SSH routing
+sysctl -w net.ipv4.ip_forward=1
+echo "net.ipv4.ip_forward=1" >> /etc/sysctl.conf
+
 INT_IFACE=$(ip -o addr show to 192.168.56.0/24 | awk '{print $2}')
 sed -i '/\*nat/,/COMMIT/d' /etc/ufw/before.rules
 cat <<EOF >> /etc/ufw/before.rules
@@ -39,6 +43,7 @@ ufw allow from 192.168.56.12 to any port 19999
 ufw allow from 192.168.56.13 to any port 19999
 ufw allow from 10.8.0.0/24
 ufw allow from 10.0.2.2
+
 ufw --force enable
 
 # Clean up
