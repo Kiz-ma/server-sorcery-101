@@ -41,12 +41,6 @@ After setting the machines up, you can SSH into them with OpenSSH like so:
 ssh -i .\.vagrant\machines\MACHINE_NAME\virtualbox\private_key devops@MACHINE_IP
 ```
 
-For convenience I've also kept the vagrant user with a password of "vagrant" available for quicker access.
-
-```bash
-vagrant ssh MACHINE_NAME
-```
-
 # System Architecture
 
 The cluster consists of 4 nodes running Ubuntu 24.04, providing a secure, load-balanced web service.
@@ -66,7 +60,6 @@ All nodes have a **Default Deny Incoming** policy. Below are the specific rules 
 ### **Global Rules (All VMs)**
 Applied via lockdown.sh to ensure cluster connectivity and management:
 *   **SSH (22/TCP):** ALLOW from Anywhere (for management access).
-*   **Vagrant Host (10.0.2.2):** ALLOW from the VirtualBox NAT gateway (ensures `vagrant ssh` and shared folders work).
 *   **Netdata (19999):** ALLOW from all internal IPs (`192.168.56.10-13`) for metrics streaming.
 ### **Node-Specific Rules**
 #### **lb01 (Load Balancer)**
