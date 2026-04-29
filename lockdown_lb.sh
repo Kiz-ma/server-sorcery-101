@@ -42,6 +42,7 @@ ufw allow from 192.168.56.13 to any port 19999
 ufw allow from 10.8.0.0/24 to any port 22
 ufw allow from 10.8.0.0/24 to any port 80
 ufw allow from 10.8.0.0/24 to any port 19999
+ufw allow from 10.0.2.2
 
 ufw --force enable
 
