@@ -1,8 +1,4 @@
 Vagrant.configure("2") do |config|
-    # Disable auto-updates on vagrant up
-    if Vagrant.has_plugin?("vagrant-vbguest")
-        config.vbguest.auto_update = false
-    end
 
     # Place new private ssh key into each VM
     config.ssh.insert_key = true
